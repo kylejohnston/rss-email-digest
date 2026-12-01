@@ -73,6 +73,7 @@
 <outline type="rss" xmlUrl="https://notetoself.studio/index.xml" text="Note to Self" htmlUrl="https://notetoself.studio"/>
 <outline type="rss" xmlUrl="https://alexanderobenauer.com/assets/feed/rss.xml" text="Alexander Obenauer" htmlUrl="https://alexanderobenauer.com"/>
 <outline type="rss" xmlUrl="https://www.oneusefulthing.org/feed" text="One Useful Thing" htmlUrl="https://www.oneusefulthing.org"/>
+<outline type="rss" xmlUrl="https://one37.net/feed.xml" text="one37" htmlUrl="https://one37.net/"/>
 <outline type="rss" xmlUrl="https://www.daniel.pizza/feed.xml" text="daniel.pizza" htmlUrl="https://www.daniel.pizza/"/>
 <outline type="rss" xmlUrl="https://www.platformer.news/feed/" text="Platformer · Casey Newton" htmlUrl="https://www.platformer.news/"/>
 <outline type="rss" xmlUrl="https://www.proofofconcept.pub/feed" text="Proof of Concept" htmlUrl="https://www.proofofconcept.pub"/>
