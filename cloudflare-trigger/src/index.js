@@ -1,9 +1,25 @@
 // Fires GitHub Actions workflows on a schedule via workflow_dispatch.
 // Entries live in triggers.json. Secret: GITHUB_TOKEN (fine-grained PAT,
 // Actions: read and write, scoped to the target repo(s)).
+//
+// Cron runs in UTC only. An entry lists every UTC cron that can land on its
+// local send time across DST, plus the local time and timezone. The Worker
+// dispatches only when the scheduled instant reads that local time.
 import triggers from "../triggers.json";
 
 const GITHUB_API = "https://api.github.com";
+
+// Local "HH:MM" wall-clock time in an IANA timezone for a given instant.
+function localHHMM(instantMs, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(instantMs));
+  const get = (type) => parts.find((p) => p.type === type).value;
+  return `${get("hour")}:${get("minute")}`;
+}
 
 async function dispatch(entry, env) {
   const label = entry.label ?? `${entry.owner}/${entry.repo}:${entry.workflow}`;
@@ -39,10 +55,18 @@ async function dispatch(entry, env) {
 
 export default {
   async scheduled(event, env, ctx) {
-    const matches = triggers.filter((t) => t.cron === event.cron);
+    const instant = event.scheduledTime ?? Date.now();
+
+    const matches = triggers.filter(
+      (t) =>
+        (t.crons ?? [t.cron]).includes(event.cron) &&
+        (!t.local_time ||
+          localHHMM(instant, t.timezone ?? "UTC") === t.local_time),
+    );
 
     if (matches.length === 0) {
-      console.error(`no triggers.json entry for cron "${event.cron}"`);
+      // Expected for the cron that is not in DST for the entry's timezone.
+      console.log(`no trigger due for cron "${event.cron}" at ${new Date(instant).toISOString()}`);
       return;
     }
 

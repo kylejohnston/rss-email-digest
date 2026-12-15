@@ -8,14 +8,16 @@ The workflow itself stays in GitHub and is unchanged apart from its trigger.
 ## How it works
 
 1. The workflow file has `workflow_dispatch:` and no `schedule:` trigger.
-2. A Cloudflare Worker has a cron trigger (UTC).
-3. At the cron time, the Worker sends
+2. A Cloudflare Worker has two cron triggers (UTC), one for each DST offset.
+3. The Worker checks the local time in the target timezone. It sends the dispatch only when the local time matches `local_time` in `triggers.json`. The other cron is skipped.
    `POST https://api.github.com/repos/<owner>/<repo>/actions/workflows/<workflow-file>/dispatches`
    with body `{"ref": "<branch>"}`, authenticated with a fine-grained personal access token.
 4. GitHub returns `204 No Content` on success. The Worker logs any other response as a failure.
 
-Cron times are UTC. Convert local time before choosing one. Example: 8:00 AM US Central
-(CST, UTC-6) is `0 14 * * *`. During daylight time it is 7:00 AM, unless you change the cron.
+Cron runs in UTC only, and a single UTC time cannot hold a local time across DST. Each
+entry therefore lists two UTC crons and a local time. Example: 08:08 America/Chicago is
+`8 13 * * *` UTC during daylight time (CDT) and `8 14 * * *` UTC during standard time (CST).
+The Worker dispatches on whichever cron matches the local time.
 
 ## Setup
 
@@ -84,10 +86,14 @@ Test locally against the real GitHub API instead of waiting for the cron:
 echo "GITHUB_TOKEN=<your token>" > .dev.vars
 npx wrangler dev --test-scheduled
 # in a second terminal:
-curl "http://localhost:8787/__scheduled?cron=0+13+*+*+*"
+curl "http://localhost:8787/__scheduled?cron=8+14+*+*+*&time=<unix ms>"
 ```
 
-The `cron` value in the URL must match a cron string in `wrangler.toml` and `triggers.json`.
+The `cron` value in the URL must match a cron string in `triggers.json`. The dispatch only happens if the
+instant (`time`, Unix ms) reads the entry's `local_time` in its timezone. Pick a `time` that does:
+`node -e 'console.log(Date.parse("2026-12-16T14:08:00Z"))'` gives a value for 08:08 Central in winter.
+Verify that `time` is accepted by your Wrangler version. If it is ignored, the test falls back to the
+current time and logs `no trigger due`.
 The local run dispatches the real workflow, so it sends a real email. Delete `.dev.vars`
 afterwards. It must never be committed.
 
@@ -106,9 +112,11 @@ After the first real cron time, check two places:
 1. Add an entry to `triggers.json`:
    ```json
    { "label": "journal recap", "owner": "<owner>", "repo": "<repo>",
-     "workflow": "<workflow-file>.yml", "ref": "main", "cron": "0 13 * * *" }
+     "workflow": "<workflow-file>.yml", "ref": "main",
+     "timezone": "America/Chicago", "local_time": "08:08",
+     "crons": ["8 13 * * *", "8 14 * * *"] }
    ```
-2. If the cron string is new, add it to `[triggers] crons` in `wrangler.toml`.
+2. If a cron string is new, add it to `[triggers] crons` in `wrangler.toml`. Every cron in any entry must appear there.
 3. If the repository is not already covered, add it to the token's repository list
    (GitHub → Settings → Developer settings → the token → Edit → Repository access).
 4. `npx wrangler deploy`.
@@ -134,7 +142,7 @@ runs. Once the token expires, the scheduled runs stop with no other warning.
 | `403` | Token lacks Actions write, or is not scoped to the repository | Edit the token's permissions or repository access |
 | `404` | Wrong owner, repo, or workflow file name | Fix `triggers.json` |
 | `422` | Workflow has no `workflow_dispatch` trigger, or the `ref` branch does not exist | Add `workflow_dispatch:` to the workflow, or fix `ref` |
-| `no triggers.json entry for cron ...` | Cron in `wrangler.toml` has no matching entry | Add the entry, or remove the cron |
+| `no trigger due for cron ...` | Normal: the other DST cron, or a time that does not match `local_time` | None. If it happens at the expected local time, check `timezone` and `local_time` |
 
 Failures appear in the Worker logs (`wrangler tail`). The Worker does not retry, so a failed
 dispatch means that day's run did not happen. Check the logs after each scheduled time for

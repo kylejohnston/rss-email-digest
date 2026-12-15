@@ -5,6 +5,8 @@
     "repo": "rss-email-digest",
     "workflow": "daily-digest.yml",
     "ref": "main",
-    "cron": "0 13 * * *"
+    "timezone": "America/Chicago",
+    "local_time": "08:08",
+    "crons": ["8 13 * * *", "8 14 * * *"]
   }
 ]

@@ -108,10 +108,10 @@ python -m src.test_feed "https://example.com/feed.xml"
 
 ## Schedule
 
-- **Default:** 2pm UTC daily (8am Central Standard Time)
-- **During DST:** Digest arrives at 7am Central (cron uses UTC only)
+- **Default:** 8:08am Central, year-round (`cloudflare-trigger/triggers.json`)
+- **Why a Worker:** cron runs in UTC only. The Worker fires at both UTC crons and dispatches only when Chicago local time reads 08:08.
 - **Trigger:** A Cloudflare Worker (`cloudflare-trigger/`) cron calls `workflow_dispatch` on the workflow. The workflow has no `schedule:` trigger, so there is one email per day.
-- **To change:** Edit `cloudflare-trigger/triggers.json` and the `crons` list in `cloudflare-trigger/wrangler.toml`, then redeploy. Setup and token renewal: [docs/cloudflare-cron.md](docs/cloudflare-cron.md).
+- **To change:** Edit `local_time` in `cloudflare-trigger/triggers.json`. For a different timezone, change `timezone` and the UTC crons in both files, then redeploy. Setup and token renewal: [docs/cloudflare-cron.md](docs/cloudflare-cron.md).
 
 ## Email Format
 
