@@ -10,7 +10,7 @@ Automated daily email digest of RSS feed updates, powered by GitHub Actions.
 - **HTML entity decoding** - Special characters (curly quotes, em dashes, etc.) render correctly
 - **Clickable feed titles** - Feed names link to the main site in HTML emails
 - **CLI testing tool** - Debug individual feeds locally without sending emails
-- Runs automatically every day at 2pm UTC (8am Central, 7am during DST), started by a Cloudflare Worker cron
+- Runs automatically every day at 8:08am Central, year-round, started by a Cloudflare Worker cron
 - Graceful error handling for failed feeds
 - Zero infrastructure required (runs on GitHub Actions)
 
