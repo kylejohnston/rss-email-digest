@@ -10,7 +10,7 @@ Automated daily email digest of RSS feed updates, powered by GitHub Actions.
 - **HTML entity decoding** - Special characters (curly quotes, em dashes, etc.) render correctly
 - **Clickable feed titles** - Feed names link to the main site in HTML emails
 - **CLI testing tool** - Debug individual feeds locally without sending emails
-- Runs automatically every day at 2pm UTC (8am Central, 7am during DST)
+- Runs automatically every day at 2pm UTC (8am Central, 7am during DST), started by a Cloudflare Worker cron
 - Graceful error handling for failed feeds
 - Zero infrastructure required (runs on GitHub Actions)
 
@@ -109,8 +109,9 @@ python -m src.test_feed "https://example.com/feed.xml"
 ## Schedule
 
 - **Default:** 2pm UTC daily (8am Central Standard Time)
-- **During DST:** Digest arrives at 7am Central (GitHub Actions uses UTC only)
-- **To change:** Edit the cron schedule in `.github/workflows/daily-digest.yml`
+- **During DST:** Digest arrives at 7am Central (cron uses UTC only)
+- **Trigger:** A Cloudflare Worker (`cloudflare-trigger/`) cron calls `workflow_dispatch` on the workflow. The workflow has no `schedule:` trigger, so there is one email per day.
+- **To change:** Edit `cloudflare-trigger/triggers.json` and the `crons` list in `cloudflare-trigger/wrangler.toml`, then redeploy. Setup and token renewal: [docs/cloudflare-cron.md](docs/cloudflare-cron.md).
 
 ## Email Format
 
@@ -143,18 +144,19 @@ Ensure `feeds.opml` exists in the repository root.
 
 Some feeds may timeout or have invalid XML. These are reported in the email summary section. Consider removing consistently failing feeds.
 
-### GitHub Actions workflow not running
+### Digest not arriving
 
-- Workflows in inactive repos (60+ days) are paused
-- Make a commit to reactivate
-- Check Actions tab for disabled workflows
+- Check the Cloudflare Worker logs (`npx wrangler tail` in `cloudflare-trigger/`) for `DISPATCH FAILED`
+- A `401` usually means the GitHub token expired. Renew it: [docs/cloudflare-cron.md](docs/cloudflare-cron.md#token-renewal)
+- Check the Actions tab for disabled workflows (inactive repos for 60+ days are paused; make a commit to reactivate)
 
 ## Architecture
 
 - **Feed Parser** (`src/feed_parser.py`) - Parses OPML, fetches feeds in parallel, filters by date
 - **Email Generator** (`src/email_generator.py`) - Creates multipart HTML/text emails
 - **Main Script** (`src/main.py`) - Orchestrates the workflow
-- **GitHub Actions** (`.github/workflows/daily-digest.yml`) - Schedules daily runs
+- **GitHub Actions** (`.github/workflows/daily-digest.yml`) - Runs the digest (manual or dispatched)
+- **Cloudflare cron dispatcher** (`cloudflare-trigger/`) - Fires the workflow daily
 
 ## Dependencies
 

@@ -1,0 +1,10 @@
+[
+  {
+    "label": "rss-email-digest daily",
+    "owner": "kylejohnston",
+    "repo": "rss-email-digest",
+    "workflow": "daily-digest.yml",
+    "ref": "main",
+    "cron": "0 13 * * *"
+  }
+]

@@ -1,0 +1,8 @@
+name = "github-cron-dispatcher"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+# Every cron string here must also appear as "cron" in triggers.json,
+# or the Worker has no entry to dispatch for it.
+[triggers]
+crons = ["0 13 * * *"]
