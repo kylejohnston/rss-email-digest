@@ -1,0 +1,10 @@
+name = "github-cron-dispatcher"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+# Cron runs in UTC only. 08:08 America/Chicago is 13:08 UTC during CDT and
+# 14:08 UTC during CST, so both fire. The Worker dispatches only the one that
+# matches local time (see triggers.json). Every cron string here must appear
+# in some triggers.json entry's "crons".
+[triggers]
+crons = ["8 13 * * *", "8 14 * * *"]

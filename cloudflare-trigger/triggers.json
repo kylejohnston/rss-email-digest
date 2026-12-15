@@ -1,0 +1,12 @@
+[
+  {
+    "label": "rss-email-digest daily",
+    "owner": "kylejohnston",
+    "repo": "rss-email-digest",
+    "workflow": "daily-digest.yml",
+    "ref": "main",
+    "timezone": "America/Chicago",
+    "local_time": "08:08",
+    "crons": ["8 13 * * *", "8 14 * * *"]
+  }
+]

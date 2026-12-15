@@ -1,10 +1,10 @@
 name: Daily RSS Digest
 
 on:
-  schedule:
-    # Run at 2pm UTC (8am Central, 7am during DST)
-    - cron: '0 13 * * *'
-  workflow_dispatch:  # Allow manual triggering
+  # Scheduled runs are triggered externally by a Cloudflare Worker cron
+  # (see cloudflare-trigger/). GitHub's own `schedule:` trigger is removed
+  # because it fires late or gets skipped, and would duplicate the email.
+  workflow_dispatch:  # Triggered by the Cloudflare Worker, or manually
 
 jobs:
   send-digest:

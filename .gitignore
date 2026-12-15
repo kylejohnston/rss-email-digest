@@ -21,3 +21,8 @@ ENV/
 # OS
 .DS_Store
 Thumbs.db
+
+# Cloudflare Worker local/secret files
+.dev.vars
+.wrangler/
+cloudflare-trigger/node_modules/
