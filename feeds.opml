@@ -103,5 +103,6 @@
 <outline type="rss" xmlUrl="https://feeds.feedburner.com/robweychert" text="Rob Weychert" htmlUrl="https://v7.robweychert.com/"/>
 <outline type="rss" xmlUrl="https://slack.design/feed/" text="Slack Design" htmlUrl="https://slack.design"/>
 <outline type="rss" xmlUrl="https://www.zeldman.com/feed/zeldman.xml" text="Zeldman" htmlUrl="https://zeldman.com/"/>
+<outline type="rss" xmlUrl="https://tylersticka.com/journal/feed.xml" text="Tyler Sticka" htmlUrl="https://tylersticka.com"/>
 </body>
 </opml>
