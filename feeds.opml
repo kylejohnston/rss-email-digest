@@ -94,6 +94,7 @@
 <outline type="rss" xmlUrl="https://unsung.aresluna.org/feed.xml" text="Unsung" htmlUrl="https://unsung.aresluna.org"/>
 <outline type="rss" xmlUrl="https://veen.com/jeff/rss-source.xml" text="Jeffrey Veen" htmlUrl="https://veen.com/jeff/"/>
 <outline type="rss" xmlUrl="https://theverge.com/rss/index.xml" text="The Verge" htmlUrl="https://theverge.com"/>
+<outline type="rss" xmlUrl="https://tylersticka.com/journal/feed.xml" text="Tyler Sticka&apos;s Journal" htmlUrl="https://tylersticka.com/journal/"/>
 <outline type="rss" xmlUrl="https://webcurios.co.uk/feed/" text="webcurios" htmlUrl="https://webcurios.co.uk"/>
 <outline type="rss" xmlUrl="https://a.wholelottanothing.org/feed/" text="A Whole Lotta Nothing" htmlUrl="https://a.wholelottanothing.org/"/>
 <outline type="rss" xmlUrl="https://cassidoo.co/rss.xml" text="Cassidy Williams" htmlUrl="https://cassidoo.co/"/>
@@ -103,6 +104,5 @@
 <outline type="rss" xmlUrl="https://feeds.feedburner.com/robweychert" text="Rob Weychert" htmlUrl="https://v7.robweychert.com/"/>
 <outline type="rss" xmlUrl="https://slack.design/feed/" text="Slack Design" htmlUrl="https://slack.design"/>
 <outline type="rss" xmlUrl="https://www.zeldman.com/feed/zeldman.xml" text="Zeldman" htmlUrl="https://zeldman.com/"/>
-<outline type="rss" xmlUrl="https://tylersticka.com/journal/feed.xml" text="Tyler Sticka" htmlUrl="https://tylersticka.com"/>
 </body>
 </opml>
