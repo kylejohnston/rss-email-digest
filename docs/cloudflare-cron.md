@@ -107,6 +107,15 @@ After the first real cron time, check two places:
 - Actions tab: a run with trigger "workflow_dispatch" at the expected time.
 - `npx wrangler tail` (or Workers → Logs in the dashboard): `dispatched: ...` lines.
 
+## Pitfalls from the first setup
+
+- **Placeholder in `.dev.vars`.** Writing `GITHUB_TOKEN=<token>` with the angle brackets gives a literal `<token>` value. GitHub returns `401 Bad credentials`. Replace the whole line with the real token and no brackets or quotes. Check the token first with a `curl` to `https://api.github.com/repos/<owner>/<repo>` using the `Authorization: Bearer` header. `200` means it works.
+- **Re-run `secret put` after fixing the token.** `.dev.vars` only affects local tests. The deployed Worker reads the stored secret. After a new token, run `npx wrangler secret put GITHUB_TOKEN` again, then redeploy if the code changed.
+- **Redeploy after any change to `triggers.json` or `wrangler.toml`.** Deployed cron triggers keep the old values until `npx wrangler deploy` runs.
+- **Remove the GitHub `schedule:` trigger before the first Worker cron fires.** If the workflow still has `schedule:` on the default branch, GitHub's trigger runs too and sends a second run. Merge the removal first.
+- **Cron is UTC only.** One UTC cron cannot hold a fixed local time across DST. Use the two-cron pattern with `local_time` and `timezone` (see "How it works").
+- **A `no trigger due` log line is normal.** It is the DST cron that does not match local time.
+
 ## Adding another workflow or repository
 
 1. Add an entry to `triggers.json`:
